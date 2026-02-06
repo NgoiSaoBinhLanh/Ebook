@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="container nav-content">
+            <div class="logo">
+                <a href="/">SÁCH <span class="highlight">GOOGLE</span></a>
+            </div>
+            <form action="/search" method="GET" class="search-box">
+                <input type="text" name="q" placeholder="Nhập tên sách, tác giả..." required>
+                <button type="submit"><i class="fa fa-search"></i></button>
+            </form>
+        </div>
+    </header>
+
+    <main class="container main-layout">
+        <section class="book-list-section">
+            <h2 class="section-title">
+                <i class="fa fa-book-open"></i> 
+                <%= title.toUpperCase() %>
+            </h2>
+            
+            <div class="grid-container">
+                <% if (books.length > 0) { %>
+                    <% books.forEach(book => { %>
+                    <div class="book-card">
+                        <div class="book-cover">
+                            <img src="<%= book.coverImage %>" alt="<%= book.title %>" onerror="this.src='https://via.placeholder.com/150x220?text=No+Cover'">
+                            <div class="book-overlay">
+                                <a href="/book/<%= book.id %>" class="btn-read">Xem Chi Tiết</a>
+                            </div>
+                        </div>
+                        <div class="book-info">
+                            <h3><a href="/book/<%= book.id %>"><%= book.title %></a></h3>
+                            <p class="author">TG: <%= book.author %></p>
+                        </div>
+                    </div>
+                    <% }) %>
+                <% } else { %>
+                    <p>Không tìm thấy quyển sách nào. Thử lại với từ khóa khác nhé!</p>
+                <% } %>
+            </div>
+        </section>
+
+        <aside class="sidebar">
+            
+            <div class="sidebar-box" id="history-box" style="display: none;">
+                <h3 class="sidebar-title"><i class="fa fa-history"></i> VỪA XEM</h3>
+                <ul class="history-list" id="history-list">
+                    </ul>
+            </div>
+
+            <div class="sidebar-box" style="margin-top: 20px;">
+                <h3 class="sidebar-title">KHÁM PHÁ</h3>
+                <ul class="category-list">
+                    <li><a href="/search?q=subject:fiction">Viễn Tưởng</a></li>
+                    <li><a href="/search?q=subject:history">Lịch Sử</a></li>
+                    <li><a href="/search?q=subject:science">Khoa Học</a></li>
+                    <li><a href="/search?q=subject:mystery">Trinh Thám</a></li>
+                    <li><a href="/search?q=subject:art">Nghệ Thuật</a></li>
+                    <li><a href="/search?q=subject:biography">Tiểu Sử</a></li>
+                </ul>
+            </div>
+        </aside>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>© 2026 Dự án Web Đọc Sách - Sử dụng Google Books API</p>
+        </div>
+    </footer>
+
+    <script>
+        const historyList = document.getElementById('history-list');
+        const historyBox = document.getElementById('history-box');
+        
+        // 1. Lấy dữ liệu từ LocalStorage
+        const history = JSON.parse(localStorage.getItem('reading_history')) || [];
+
+        // 2. Nếu có lịch sử thì mới hiển thị khung này
+        if (history.length > 0) {
+            historyBox.style.display = 'block'; 
+            
+            // 3. Tạo HTML cho từng cuốn sách trong lịch sử
+            history.forEach(book => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <a href="/book/${book.id}" class="history-item">
+                        <img src="${book.cover}" alt="${book.title}">
+                        <div class="history-info">
+                            <h4>${book.title}</h4>
+                            <span>${book.author}</span>
+                        </div>
+                    </a>
+                `;
+                historyList.appendChild(li);
+            });
+        }
+    </script>
+
+</body>
+</html>
